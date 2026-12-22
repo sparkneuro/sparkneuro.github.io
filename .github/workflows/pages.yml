@@ -1,0 +1,56 @@
+name: Build CV page
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install converters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc libreoffice-writer fonts-liberation fonts-noto-cjk
+      - name: Convert cv.docx
+        run: |
+          mkdir site
+          cat > head.html <<'CSS'
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <style>
+          body{font-family:Georgia,"Times New Roman",serif;max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem;line-height:1.55;color:#1d1d1f;background:#fff;overflow-wrap:anywhere}
+          a{color:#0a4f9e}
+          p:has(u){margin-top:2.2rem;border-bottom:1px solid #999;font-size:1.05rem}
+          u{text-decoration:none}
+          li{margin:.35rem 0}
+          li p{margin:.15rem 0}
+          p{margin:.3rem 0}
+          ul+p:not(:has(u)),ul+p+p:not(:has(u)),ul+p+p+p:not(:has(u)){margin-left:2.5rem}
+          p:has(u)+p:not(:has(u)){margin-left:0}
+          body>p:nth-of-type(-n+3){text-align:center;margin:.2rem 0}
+          .dl{display:block;text-align:right;font-family:system-ui,sans-serif;font-size:.9rem}
+          </style>
+          CSS
+          echo '<a class="dl" href="CV_Seong-Beom_Park.pdf">Download PDF</a>' > top.html
+          pandoc cv.docx -s --metadata pagetitle="Seong-Beom Park, Ph.D. - CV" -H head.html -B top.html -o site/index.html
+          soffice --headless --convert-to pdf cv.docx
+          mv cv.pdf site/CV_Seong-Beom_Park.pdf
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
