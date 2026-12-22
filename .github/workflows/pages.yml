@@ -34,7 +34,7 @@ jobs:
           p{margin:.3rem 0}
           ul+p:not(:has(u)),ul+p+p:not(:has(u)),ul+p+p+p:not(:has(u)){margin-left:2.5rem}
           p:has(u)+p:not(:has(u)){margin-left:0}
-          body>p:nth-of-type(-n+3){text-align:center;margin:.2rem 0}
+          body>p:nth-of-type(-n+4):not(:has(u)){text-align:center;margin:.2rem 0}
           .dl{display:block;text-align:right;font-family:system-ui,sans-serif;font-size:.9rem}
           </style>
           CSS
